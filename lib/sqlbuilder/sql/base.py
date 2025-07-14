@@ -49,9 +49,10 @@ class Base():
                     raise ValueError('number of binds supplied for sql [' + arg[0]  + '] should be [' + str(len(sql_binds)) + '] but got [' + str(len(arg) - 1) + ']')
 
                 for bind_index in range(len(sql_binds)):
-                    if sql_binds[bind_index] == '?' and not isinstance(arg[bind_index + 1], str) and not isinstance(arg[bind_index + 1], int):
-                        raise ValueError(f'bind mismatch at index {bind_index} for sql arg [{arg[0]}]. Expected string or integer type bind')
-                    elif sql_binds[bind_index] == '??' and not (isinstance(arg[bind_index +1], list) or isinstance(arg[bind_index + 1], Base)):
+                    bind_value = arg[bind_index + 1]
+                    if sql_binds[bind_index] == '?' and not isinstance(bind_value, str) and not isinstance(bind_value, int) and not isinstance(bind_value, float):
+                        raise ValueError(f'bind mismatch at index {bind_index} for sql arg [{arg[0]}]. Expected string/integer/float type bind')
+                    elif sql_binds[bind_index] == '??' and not (isinstance(bind_value, list) or isinstance(bind_value, Base)):
                         raise ValueError(f'bind mismatch at index {bind_index} for sql arg [{arg[0]}]. Expected list or nested sql type bind')
 
         replace_arg_binds = []
