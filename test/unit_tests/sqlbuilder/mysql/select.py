@@ -32,7 +32,7 @@ class TestCase(unittest.TestCase):
                 ['ab = ?', 1, 2]
             )
 
-        with self.assertRaisesRegex(ValueError, 'bind mismatch at index 0 for sql arg .ab = [?].. Expected string/integer/float type bind'):
+        with self.assertRaisesRegex(ValueError, 'bind mismatch at index 0 for sql arg .ab = [?].. Expected string/integer/float/datetime type bind'):
             Select().WHERE(
                 ['ab = ?', [1, 2]]
             )
