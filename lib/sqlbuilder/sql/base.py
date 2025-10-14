@@ -16,6 +16,12 @@ class Base():
     def bind_placeholder(cls):
         raise NotImplementedError('base sql class does not define bind placeholder')
 
+    @classmethod
+    def __valid_primitive_bind_type(cls, bind_value):
+        if isinstance(bind_value, str) or isinstance(bind_value, int) or isinstance(bind_value, float) or isinstance(bind_value, datetime.date) or isinstance(bind_value, datetime.datetime):
+            return True
+        return False
+
     def to_sql_and_binds(self):
         raise NotImplementedError('base sql class does not implement to_sql_and_binds')
 
@@ -51,8 +57,8 @@ class Base():
 
                 for bind_index in range(len(sql_binds)):
                     bind_value = arg[bind_index + 1]
-                    if sql_binds[bind_index] == '?' and not isinstance(bind_value, str) and not isinstance(bind_value, int) and not isinstance(bind_value, float) and not isinstance(bind_value, datetime.datetime):
-                        raise ValueError(f'bind mismatch at index {bind_index} for sql arg [{arg[0]}]. Expected string/integer/float/datetime type bind')
+                    if sql_binds[bind_index] == '?' and not self.__valid_primitive_bind_type(bind_value):
+                        raise ValueError(f'bind mismatch at index {bind_index} for sql arg [{arg[0]}]. Expected string/integer/float/date/datetime type bind')
                     elif sql_binds[bind_index] == '??' and not (isinstance(bind_value, list) or isinstance(bind_value, Base)):
                         raise ValueError(f'bind mismatch at index {bind_index} for sql arg [{arg[0]}]. Expected list or nested sql type bind')
 
