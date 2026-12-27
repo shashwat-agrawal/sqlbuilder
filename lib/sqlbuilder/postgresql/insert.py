@@ -1,6 +1,6 @@
-from sqlbuilder.sql import Base, WillInsertData
+from sqlbuilder.sql import Base
 
-class Insert(Base, WillInsertData):
+class Insert(Base):
     @classmethod
     def bind_placeholder(cls):
         return '%s'
@@ -62,4 +62,13 @@ class Insert(Base, WillInsertData):
     
     def execute(self, dbh):
         sql, binds = self.to_sql_and_binds()
-        return self.insert_data(dbh, sql, binds)
+        binds = tuple(binds)
+        cur = dbh.cursor()
+        cur.execute(sql, binds)
+        lastrowid = 0
+        try:
+            cur.execute("SELECT LASTVAL()")
+            lastrowid = cur.fetchone()[0]
+        except Exception as e:
+            pass
+        return lastrowid
